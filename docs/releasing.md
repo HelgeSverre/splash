@@ -200,8 +200,11 @@ The reusable `packages.yml` workflow runs with CI on main and pull requests.
 It builds native Windows x64 installers and portable ZIPs, Ubuntu 24.04 x64
 DEBs, AppImages and tarballs, and standalone headless server archives for all
 four OS/architecture targets. Every artifact has a SHA-256 sidecar. Download
-`splash-packages-*` from the completed CI run. Windows packages and standalone
-server archives are unsigned; Apple signing applies to the desktop app ZIPs.
+`splash-packages-*` from the completed CI run. Branch, pull request and dispatch
+artifacts expire after 7 days; tag-build artifacts, which the publish job
+consumes, expire after 30 days. Published releases keep their assets. Windows
+packages and standalone server archives are unsigned; Apple signing applies to
+the desktop app ZIPs.
 
 Windows uses a per-user NSIS installer and requires WebView2 Evergreen. CI
 builds it with the pinned, checksum-verified NSIS portable ZIP. The

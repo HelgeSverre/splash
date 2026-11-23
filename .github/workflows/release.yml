@@ -93,6 +93,9 @@ jobs:
             ${{ steps.package.outputs.zip }}
             ${{ steps.package.outputs.zip }}.sha256
           if-no-files-found: error
+          # Tag builds feed the publish job and its retries; branch, PR and
+          # dispatch packages are for short-lived QA only.
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
       - name: Remove signing credentials
         if: always()
@@ -155,6 +158,9 @@ jobs:
             ${{ steps.package.outputs.pkg }}
             ${{ steps.package.outputs.pkg }}.sha256
           if-no-files-found: error
+          # Tag builds feed the publish job and its retries; branch, PR and
+          # dispatch packages are for short-lived QA only.
+          retention-days: ${{ github.ref_type == 'tag' && 30 || 7 }}
 
       - name: Remove signing credentials
         if: always()
