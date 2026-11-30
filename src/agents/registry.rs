@@ -74,6 +74,18 @@ pub const AGENTS: &[AgentSpec] = &[
         auth: AuthCheck::Command(&["glue", "doctor"]),
     },
     AgentSpec {
+        id: "antigravity",
+        name: "Antigravity",
+        cli: "agy",
+        program: "agy",
+        args: &["acp"],
+        env: &[],
+        transport: Transport::Native,
+        experimental: false,
+        // `agy` has no status command; initialize reports its auth methods.
+        auth: AuthCheck::None,
+    },
+    AgentSpec {
         id: "amp",
         name: "Amp",
         cli: "amp",

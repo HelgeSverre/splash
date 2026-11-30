@@ -32,7 +32,7 @@ export const SPLASH_SOURCES: Source[] = [
 	{ id: 'acp', title: 'Agent Client Protocol', url: ACP_URL, publisher: 'agentclientprotocol.com', checked: CHECKED }
 ];
 
-const featured = ['claude', 'codex', 'gemini', 'copilot', 'opencode', 'goose'];
+const featured = ['claude', 'codex', 'gemini', 'antigravity', 'copilot', 'opencode', 'goose'];
 const names = REGISTRY.filter((a) => featured.includes(a.id)).map((a) => a.name);
 
 export const SPLASH: Product = {

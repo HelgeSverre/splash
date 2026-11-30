@@ -673,13 +673,14 @@ cancel workflows.
 Splash does not install agents or sign in to them. Install and authenticate each CLI yourself; the `npx` adapters are downloaded by npx the first time they run. Splash can tell that an agent is signed out only for Claude Code, Codex, Glue and Pool. For the others, the connection test or the first session shows it.
 
 <details>
-<summary>Launch commands (20 agents)</summary>
+<summary>Launch commands (21 agents)</summary>
 
 | Agent | Launch command |
 |---|---|
 | Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.81.1` |
 | Codex | `npx -y @agentclientprotocol/codex-acp@1.13.1` |
 | Glue | `glue acp` |
+| Antigravity | `agy acp` |
 | Amp | `npx -y amp-acp@0.9.0` |
 | Autohand | `npx -y @autohandai/autohand-acp@0.2.1` |
 | Copilot | `copilot --acp` |
