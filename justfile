@@ -95,6 +95,31 @@ lint:
 [group('qa')]
 check: lint test
 
+# Build the release bundle (unsigned) and install it to /Applications, then launch it (macOS)
+[group('install')]
+[macos]
+install: frontend _rata
+    {{ rata }} build
+    {{ rata }} bundle
+    pkill -x splash || true
+    rm -rf "/Applications/Splash.app"
+    ditto "target/release/bundle/Splash.app" "/Applications/Splash.app"
+    open "/Applications/Splash.app"
+    @echo "splash: installed to /Applications/Splash.app"
+
+# Quit and remove /Applications/Splash.app; the data directory (sessions, settings) stays (macOS)
+[group('install')]
+[macos]
+uninstall:
+    pkill -x splash || true
+    rm -rf "/Applications/Splash.app"
+    @echo "splash: removed /Applications/Splash.app"
+
+# Uninstall, then install a fresh build (macOS)
+[group('install')]
+[macos]
+reinstall: uninstall install
+
 # Check notarization credentials and GitHub release settings
 [group('release')]
 release-status:
