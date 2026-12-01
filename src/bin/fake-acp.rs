@@ -9,7 +9,8 @@
 //!
 //! Test flags: `--apply-diffs` writes each completed edit's new text to disk,
 //! `--exit-mid-turn N` dies after N steps of the first turn, `--hang-new`
-//! accepts `session/new` without answering, `--fail-prompt` answers every
+//! accepts `session/new` without answering, `--auth-required` answers it
+//! with ACP's auth_required error, `--fail-prompt` answers every
 //! prompt with an error, `--hold-after-cancel MS` holds the prompt response
 //! after cancellation, `--wait-initialize FILE` waits for FILE before
 //! answering initialization, `--trace FILE` logs every message sent,
@@ -251,6 +252,9 @@ async fn main() {
             }
             "initialize" => send(json!({"jsonrpc": "2.0", "id": id, "result": init})),
             "session/new" if args.iter().any(|s| s == "--hang-new") => {}
+            "session/new" if args.iter().any(|s| s == "--auth-required") => send(
+                json!({"jsonrpc":"2.0", "id":id, "error":{"code":-32000,"message":"Authentication required","data":{"message":"Sign in from a terminal, then try again."}}}),
+            ),
             "session/new" => {
                 notices_before.iter().cloned().for_each(send);
                 send(json!({"jsonrpc": "2.0", "id": id, "result": new_session}));

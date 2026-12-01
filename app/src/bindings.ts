@@ -98,6 +98,10 @@ export type AgentProbe = {
 	audio: boolean,
 	embedded_context: boolean,
 	auth_methods: string[],
+	/**  How the agent says a user can sign in, from `initialize`. */
+	sign_in?: SignInMethod[],
+	/**  Why the handshake failed, apart from the agent's stderr. */
+	failure?: ProbeFailure | null,
 	options: ConfigOption[],
 	commands: SlashCommand[],
 	duration_ms: number,
@@ -391,6 +395,18 @@ export type PlanItem = {
 	status: string,
 };
 
+/**  A failed handshake, kept in parts so the UI need not parse a message. */
+export type ProbeFailure = {
+	/**  ACP's `auth_required` (-32000): the agent works, the user must sign in. */
+	auth_required: boolean,
+	/**  The JSON-RPC error code, when the agent answered with an error. */
+	code: number | null,
+	/**  One sentence for the user: the agent's own where it gave one. */
+	message: string,
+	/**  What the agent wrote to stderr. */
+	stderr: string | null,
+};
+
 export type Project = {
 	id: string,
 	name: string,
@@ -491,6 +507,19 @@ export type SessionView = {
 	detail: string | null,
 	meta: SessionMeta,
 } & SessionRecord;
+
+/**  One of the agent's `authMethods`. */
+export type SignInMethod = {
+	id: string,
+	name: string,
+	description: string | null,
+	/**
+	 *  The user runs `command` in a terminal; otherwise the agent signs in
+	 *  through `authenticate`, which Splash does not drive yet.
+	 */
+	terminal: boolean,
+	command: string | null,
+};
 
 export type Skill = {
 	name: string,

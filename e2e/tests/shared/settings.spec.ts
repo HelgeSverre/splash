@@ -77,6 +77,45 @@ test.describe("agents", () => {
     });
   });
 
+  test.describe("an agent that asks for a sign-in", () => {
+    test.use({ agents: ["claude", "pi"] });
+
+    test("shows how to sign in instead of a failed handshake", async ({ splash }) => {
+      const { app, world } = splash;
+      world.agents.flags("pi", "--auth-required");
+      const settings = new Settings(app);
+      await settings.open("agent:pi");
+      await settings.refresh.click();
+
+      await expect(settings.handshake).toHaveAttribute("data-state", "sign-in");
+      await expect(settings.row("sign-in")).toContainText("Sign in required");
+      await expect(settings.row("sign-in")).toContainText("Sign in from a terminal, then try again.");
+      await expect(settings.value("host")).toHaveText("Sign in required on this host");
+      await expect(settings.status("pi")).toHaveText("sign in required");
+      // The agent still said who it is and how to sign in.
+      await expect(settings.value("reports-as")).toContainText("pi ACP adapter 0.0.33");
+      const method = settings.signIn("pi_terminal_login");
+      await expect(method).toHaveAttribute("data-kind", "terminal");
+      await expect(method).toContainText("Launch pi in the terminal");
+      await expect(settings.value(method)).toHaveText("npx -y pi-acp@0.0.35 --terminal-login");
+      // The web version copies through the browser, which asks for permission.
+      await splash.page.context().grantPermissions(["clipboard-write"]);
+      await settings.signInCopy("pi_terminal_login").click();
+      await expect(settings.signInCopy("pi_terminal_login")).toHaveAttribute("data-copied", "true");
+
+      // The raw error waits behind Details.
+      await expect(settings.handshakeError).toHaveCount(0);
+      await settings.handshakeDetails.click();
+      await expect(settings.handshakeError).toContainText("Authentication required");
+
+      // Still offered for a session: the check may predate a sign-in.
+      await settings.close();
+      await app.newSessionButton.click();
+      await expect(app.agentState("pi")).toHaveText("sign in required");
+      await expect(app.dialogChoice("agent", "pi")).toBeEnabled();
+    });
+  });
+
   test("a failed handshake shows the agent's error", async ({ splash }) => {
     const { app, world } = splash;
     world.agents.flags("claude", "--fail-initialize");

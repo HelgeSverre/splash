@@ -72,6 +72,9 @@ and platform limits, and the [earlier artifact smoke-test report](docs/artifact-
     <td width="50%" valign="top"><strong>Client and browser shortcut conventions</strong><br><a href="screenshots/platform-shortcuts.jpg"><img src="screenshots/platform-shortcuts.jpg" alt="Keyboard settings with browser-safe default shortcuts on a macOS client" width="100%"></a></td>
   </tr>
   <tr>
+    <td colspan="2" valign="top"><strong>An agent that asks for a sign-in</strong><br><a href="screenshots/agent-sign-in-required.jpg"><img src="screenshots/agent-sign-in-required.jpg" alt="Agent settings for a fixture Pi adapter whose handshake answered that authentication is required: the agent's message, what it reports as, its terminal sign-in command with a copy button, and the raw error folded under Details" width="100%"></a></td>
+  </tr>
+  <tr>
     <td colspan="2" valign="top"><strong>Verify ACP compatibility on the backend host</strong><br><a href="screenshots/platform-agent-check.jpg"><img src="screenshots/platform-agent-check.jpg" alt="Agent settings showing a successful fixture-backed ACP handshake on the macOS demo host" width="100%"></a></td>
   </tr>
   <tr>
@@ -675,7 +678,7 @@ cancel workflows.
 
 ## Agents
 
-Splash does not install agents or sign in to them. Install and authenticate each CLI yourself; the `npx` adapters are downloaded by npx the first time they run. Splash can tell that an agent is signed out only for Claude Code, Codex, Glue and Pool. For the others, the connection test or the first session shows it.
+Splash does not install agents or sign in to them. Install and authenticate each CLI yourself; the `npx` adapters are downloaded by npx the first time they run. Splash can tell that an agent is signed out only for Claude Code, Codex, Glue and Pool. For the others, the connection test or the first session shows it. When an agent answers the connection test with ACP's authentication-required error, its Settings page shows the agent's message and the sign-in methods it advertises, with the command to run for terminal methods, instead of a failed handshake. Splash shows these commands; it does not run them or call `authenticate` yet.
 
 <details>
 <summary>Launch commands (21 agents)</summary>

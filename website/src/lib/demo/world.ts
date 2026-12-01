@@ -35,7 +35,7 @@ export function agents(): AgentStatus[] {
 		auth_detail: null,
 		runner_ok: true,
 		probe: installed
-			? { ok: true, error: null, agent_name: name, agent_version: version ?? null, protocol_version: 1, load_session: true, list_sessions: true, resume_session: id === 'claude' || id === 'codex', image: true, audio: false, embedded_context: true, auth_methods: [], options: [], commands: [], duration_ms: 1400, probed_at: now() - 600 }
+			? { ok: true, error: null, agent_name: name, agent_version: version ?? null, protocol_version: 1, load_session: true, list_sessions: true, resume_session: id === 'claude' || id === 'codex', image: true, audio: false, embedded_context: true, auth_methods: [], sign_in: [], failure: null, options: [], commands: [], duration_ms: 1400, probed_at: now() - 600 }
 			: null,
 		extra_args: ''
 	}));

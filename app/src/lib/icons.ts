@@ -17,6 +17,7 @@ export const ICONS: Record<string, string> = {
   refresh: "M13 8a5 5 0 1 1-1.5-3.55M13 2.5v2.5h-2.5",
   external: "M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5",
   plus: "M8 3v10M3 8h10",
+  copy: "M6 6h7.5v7.5H6zM3.5 10h-1V2.5H10v1",
   check: "M3.5 8.5 6.5 11.5 12.5 4.5",
   // Step states (tool calls, plan items): to do, and under way.
   circle: "M8 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z",

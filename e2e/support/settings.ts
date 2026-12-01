@@ -177,6 +177,17 @@ export class Settings {
   get handshake() {
     return testId(this.current, "settings-handshake");
   }
+  /** One way the agent offers to sign in; `data-kind` is "terminal" or "agent". */
+  signIn(method: string) {
+    return testId(this.handshake, "settings-sign-in", { method });
+  }
+  signInCopy(method: string) {
+    return testId(this.signIn(method), "settings-sign-in-copy");
+  }
+  /** Folds the raw error away while the agent only asks for a sign-in. */
+  get handshakeDetails() {
+    return testId(this.handshake, "settings-handshake-details");
+  }
   /** The agent's error, when the handshake failed. */
   get handshakeError() {
     return testId(this.handshake, "settings-handshake-error");

@@ -5,6 +5,7 @@ import { capture } from "../../support/capture.ts";
 import { Connection } from "../../support/server.ts";
 import { History, historyAgents } from "../../support/history.ts";
 import { Workbench } from "../../support/views.ts";
+import { Settings } from "../../support/settings.ts";
 
 test.skip(process.env.SPLASH_CAPTURE_SCREENSHOTS !== "1", "Documentation capture is run explicitly after the quality gate");
 
@@ -166,4 +167,18 @@ test("sidebar grouped by day and by week", async ({ splash }) => {
   await page.keyboard.press("Escape");
   await app.groupBy("project");
   await expect(app.projectRows).toHaveCount(2);
+});
+
+test.describe("sign-in capture", () => {
+  test.use({ agents: ["claude", "pi"] });
+  test("an agent that asks for a sign-in", async ({ splash }) => {
+    const { app, page, world, harness } = splash;
+    test.skip(harness !== "desktop", "The Agents page is the same on the web; one capture documents it");
+    world.agents.flags("pi", "--auth-required");
+    const settings = new Settings(app);
+    await settings.open("agent:pi");
+    await settings.refresh.click();
+    await expect(settings.handshake).toHaveAttribute("data-state", "sign-in");
+    await capture(page, "agent-sign-in-required");
+  });
 });
