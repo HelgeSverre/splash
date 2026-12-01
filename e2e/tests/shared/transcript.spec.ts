@@ -345,7 +345,7 @@ test.describe("Amp", () => {
   test("runs through its adapter, with its modes and permissions as pickers", async ({ splash }) => {
     const { app, world } = splash;
     await app.newSession({ agent: "amp", where: "in_place" });
-    expect(world.agents.launches("amp").map((l) => l.argv)).toEqual([["-y", "amp-acp@0.9.0"]]);
+    expect(world.agents.launches("amp").map((l) => l.argv)).toEqual([["-y", "amp-acp@0.13.0"]]);
     await expect(app.picker("amp-mode")).toHaveText("Medium");
     await expect(app.picker("permission")).toHaveText("Default");
 

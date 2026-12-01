@@ -31,7 +31,7 @@ test.describe("agents", () => {
     await expect(settings.link("commands")).toHaveAttribute("title", "Not known yet. Refresh to list them.");
     await expect(settings.value("installed")).toHaveText(join(world.bin, "claude"));
     await expect(settings.value("login")).toHaveText("signed in · via api key");
-    await expect(settings.value("launch")).toHaveText("npx -y @agentclientprotocol/claude-agent-acp@0.81.1");
+    await expect(settings.value("launch")).toHaveText("npx -y @agentclientprotocol/claude-agent-acp@0.113.0");
     await expect(settings.handshake).toHaveAttribute("data-state", "unchecked");
 
     await settings.refresh.click();
@@ -66,7 +66,7 @@ test.describe("agents", () => {
       const { app } = splash;
       const settings = new Settings(app);
       await settings.open("agent:amp");
-      await expect(settings.value("launch")).toHaveText("npx -y amp-acp@0.9.0");
+      await expect(settings.value("launch")).toHaveText("npx -y amp-acp@0.13.0");
       await expect(settings.value("login")).toHaveText("unknown");
       await settings.refresh.click();
       await expect(settings.value("host")).toHaveText("ACP handshake verified on this host");
@@ -160,7 +160,7 @@ test.describe("agents", () => {
     await settings.open("agent:claude");
     await settings.extraArgs.fill("--verbose --x=1");
     await settings.extraArgs.press("Enter");
-    await expect(settings.value("launch")).toHaveText("--verbose --x=1 npx -y @agentclientprotocol/claude-agent-acp@0.81.1");
+    await expect(settings.value("launch")).toHaveText("--verbose --x=1 npx -y @agentclientprotocol/claude-agent-acp@0.113.0");
     await expect.poll(() => db.query("SELECT extra_args FROM agent_settings WHERE agent_id = 'claude'")).toEqual([{ extra_args: "--verbose --x=1" }]);
 
     // The handshake…
@@ -171,10 +171,10 @@ test.describe("agents", () => {
     await app.newSession({ where: "in_place" });
     const launches = world.agents.launches("claude");
     expect(launches).toHaveLength(2);
-    for (const launch of launches) expect(launch.argv).toEqual(["--verbose", "--x=1", "-y", "@agentclientprotocol/claude-agent-acp@0.81.1"]);
+    for (const launch of launches) expect(launch.argv).toEqual(["--verbose", "--x=1", "-y", "@agentclientprotocol/claude-agent-acp@0.113.0"]);
     expect(launches[1].cwd).toBe(world.repo);
     await app.sideTab("details").click();
-    await expect(app.detail("launch")).toHaveText("--verbose --x=1 npx -y @agentclientprotocol/claude-agent-acp@0.81.1");
+    await expect(app.detail("launch")).toHaveText("--verbose --x=1 npx -y @agentclientprotocol/claude-agent-acp@0.113.0");
 
     // Kept across a reload.
     await page.reload();

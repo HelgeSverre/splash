@@ -677,12 +677,12 @@ Splash does not install agents or sign in to them. Install and authenticate each
 
 | Agent | Launch command |
 |---|---|
-| Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.81.1` |
-| Codex | `npx -y @agentclientprotocol/codex-acp@1.13.1` |
+| Claude Code | `npx -y @agentclientprotocol/claude-agent-acp@0.113.0` |
+| Codex | `npx -y @agentclientprotocol/codex-acp@2.12.1` |
 | Glue | `glue acp` |
 | Antigravity | `agy acp` |
-| Amp | `npx -y amp-acp@0.9.0` |
-| Autohand | `npx -y @autohandai/autohand-acp@0.2.1` |
+| Amp | `npx -y amp-acp@0.13.0` |
+| Autohand | `autohand --acp` (Autohand 0.9.9 or newer) |
 | Copilot | `copilot --acp` |
 | Devin | `devin acp` |
 | Dirac | `dirac --acp` |
@@ -695,7 +695,7 @@ Splash does not install agents or sign in to them. Install and authenticate each
 | Letta | `npx -y @letta-ai/letta-acp@0.1.11` |
 | OpenCode | `opencode acp` |
 | OpenHands | `openhands acp` |
-| Pi | `npx -y pi-acp@0.0.33` |
+| Pi | `npx -y pi-acp@0.0.35` |
 | Pool | `pool acp` |
 | Vibe | `vibe-acp` |
 

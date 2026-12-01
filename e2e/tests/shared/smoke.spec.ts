@@ -10,7 +10,7 @@ test("a new session runs a turn and asks for review", async ({ splash }) => {
   const launches = world.agents.launches("claude");
   expect(launches).toHaveLength(1);
   expect(launches[0].cwd).toBe(world.repo);
-  expect(launches[0].argv).toContain("@agentclientprotocol/claude-agent-acp@0.81.1");
+  expect(launches[0].argv).toContain("@agentclientprotocol/claude-agent-acp@0.113.0");
 
   await app.prompt("What does subtract do?");
   await expect(app.tools("read")).toHaveAttribute("data-status", "completed");
