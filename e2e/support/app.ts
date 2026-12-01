@@ -104,6 +104,46 @@ export class App {
   projectToggle(path: string) {
     return testId(this.projectRow(path), "sidebar-project-toggle");
   }
+  /** The sidebar's list; `data-group-by` is how it groups sessions. */
+  get sidebarGroups() {
+    return testId(this.page, "sidebar-groups");
+  }
+  /** The heading's Organize sidebar button; `data-value` is the current grouping. */
+  get organizeButton() {
+    return testId(this.page, "sidebar-group-by");
+  }
+  /** The heading over the list, which names the grouping. */
+  get sectionTitle() {
+    return testId(this.page, "sidebar-section-title");
+  }
+  /** Pick a grouping from the Organize sidebar menu. */
+  async groupBy(by: "project" | "day" | "week") {
+    await this.organizeButton.click();
+    await this.ui.menuItem(`By ${by}`).click();
+    await expect(this.sidebarGroups).toHaveAttribute("data-group-by", by);
+  }
+  /** Every project heading in the sidebar. */
+  get projectRows() {
+    return testId(this.page, "sidebar-project");
+  }
+  /** The day or week headings in the sidebar, when it groups by time. */
+  get groupRows() {
+    return testId(this.page, "sidebar-group");
+  }
+  groupToggle(group: Locator) {
+    return testId(group, "sidebar-group-toggle");
+  }
+  groupLabel(group: Locator) {
+    return testId(group, "sidebar-group-label");
+  }
+  /** How many sessions a day or week holds. */
+  groupCount(group: Locator) {
+    return testId(group, "sidebar-group-count");
+  }
+  /** The project named on a session row, when the sidebar groups by time. */
+  sessionProject(row: Locator) {
+    return testId(row, "sidebar-session-project");
+  }
   /** Every session row in the sidebar. */
   get sessionRows() {
     return testId(this.page, "sidebar-session");

@@ -11,7 +11,9 @@
   import AddButton from "./ui/AddButton.svelte";
   import { shortcut, withKey } from "../lib/keybindings.svelte";
   import { errorMessage, statusLabel } from "../lib/format";
-  import { app, pickFolder, removeProject, openSession, sessionsFor, orderedSessions, currentId, deleteSession } from "../lib/sessions.svelte";
+  import { app, pickFolder, removeProject, openSession, orderedSessions, currentId, deleteSession, projectById, sidebarGroupBy, setSidebarGroupBy, sidebarGroups } from "../lib/sessions.svelte";
+  import { GROUP_BY, type GroupBy } from "../lib/sidebar-groups";
+  import type { SessionView } from "../bindings";
   import { openSettings } from "../lib/customize.svelte";
   import { showError } from "../lib/system";
   import { api } from "../bindings";
@@ -19,6 +21,14 @@
   import { toggleLeft } from "../lib/layout.svelte";
 
   let showArchived: Record<string, boolean> = $state({});
+
+  const groupTitle: Record<GroupBy, string> = { project: "Projects", day: "Sessions by day", week: "Sessions by week" };
+  const groupChoice: Record<GroupBy, string> = { project: "By project", day: "By day", week: "By week" };
+  function organizeMenu(e: MouseEvent) {
+    contextMenu(e, GROUP_BY.map((by) => ({ label: `${groupChoice[by]}${by === groupBy ? "  ✓" : ""}`, action: () => void setSidebarGroupBy(by) })));
+  }
+  const groupBy = $derived(sidebarGroupBy());
+  const groups = $derived(sidebarGroups());
 
   async function addFolder() {
     if (serverUnavailable()) return;
@@ -107,66 +117,101 @@
     {#snippet lead()}<Icon name="github" size={14} />{/snippet}
   </NavItem><NavItem data-testid="sidebar-actions" label="Actions" active={app.view.kind === "actions"} onclick={openActions}>{#snippet lead()}<Icon name="activity" size={14}/>{/snippet}</NavItem></div>
 
+  <!-- The heading says how the list is grouped; its buttons wait for the pointer or the keyboard. -->
   <div class="section t-section">
-    <span>Projects</span>
-    <IconButton data-testid="sidebar-add-project" title="Add a project folder" label="Add a project folder" size="sm" icon="folder-plus" disabled={serverUnavailable()} onclick={addFolder} />
+    <span data-testid="sidebar-section-title">{groupTitle[groupBy]}</span>
+    <span class="spacer"></span>
+    <IconButton data-testid="sidebar-group-by" data-value={groupBy} class="reveal-on-hover" title="Organize sidebar" label="Organize sidebar" size="sm" icon="sliders" onclick={organizeMenu} />
+    <IconButton data-testid="sidebar-add-project" class="reveal-on-hover" title="Add a project folder" label="Add a project folder" size="sm" icon="folder-plus" disabled={serverUnavailable()} onclick={addFolder} />
   </div>
 
-  <nav>
-    {#each app.projects as p (p.id)}
-      {@const sessions = sessionsFor(p.id)}
-      {@const archived = sessionsFor(p.id, true)}
+  {#snippet sessionRow(s: SessionView, indent: number)}
+    <NavItem data-testid="sidebar-session" data-session-id={s.id} data-status={s.status} data-unread={!!app.unread[s.id] && s.status === "idle"}
+      label={s.title} {indent} active={s.id === currentId()} onclick={() => openSession(s.id)}
+      oncontextmenu={(e) => sessionMenu(e, s.id, s.title, false)}
+      title={`${s.title}\n${statusLabel(s.status)}${s.branch ? ` · ${s.branch}` : ""}${groupBy === "project" ? "" : `\n${projectById(s.project_id)?.path ?? ""}`}`}>
+      {#snippet lead()}
+        <!-- The agent's mark carries the status: one glyph, not a dot and a glyph. -->
+        <span class="agent {app.unread[s.id] && s.status === 'idle' ? 'unread' : s.attention?.kind === 'failed' ? 'error' : s.status}"><AgentIcon id={s.agent_id} size={13} /></span>
+      {/snippet}
+      {#snippet trail()}
+        {#if s.status === "awaiting_permission"}<span class="needs" data-testid="sidebar-session-needs" title="Needs you"><Icon name="alert" size={12} /></span>{/if}
+        <!-- Under a day or a week, the row says which project it belongs to. -->
+        {#if groupBy !== "project"}<span class="in truncate" class:hidden={modifier && !!hotkey(s.id)} data-testid="sidebar-session-project">{projectById(s.project_id)?.name ?? ""}</span>{/if}
+        <span class="key" class:shown={modifier} data-testid="sidebar-session-key">{hotkey(s.id)}</span>
+      {/snippet}
+    </NavItem>
+  {/snippet}
+
+  {#snippet archivedRows(key: string, archived: SessionView[], indent: number)}
+    {#if archived.length}
+      <NavItem data-testid="sidebar-archived" label="Archived" {indent} dense muted expanded={!!showArchived[key]} onclick={() => (showArchived[key] = !showArchived[key])}>
+        {#snippet lead()}<Chevron open={!!showArchived[key]} />{/snippet}
+        {#snippet trail()}<span class="t-count" data-testid="sidebar-archived-count">{archived.length}</span>{/snippet}
+      </NavItem>
+      {#if showArchived[key]}
+        {#each archived as s (s.id)}
+          <NavItem data-testid="sidebar-session" data-session-id={s.id} data-status={s.status} data-archived label={s.title} indent={24} muted active={s.id === currentId()} onclick={() => openSession(s.id)}
+            oncontextmenu={(e) => sessionMenu(e, s.id, s.title, true)}>
+            {#snippet lead()}<AgentIcon id={s.agent_id} size={12} />{/snippet}
+          </NavItem>
+        {/each}
+      {/if}
+    {/if}
+  {/snippet}
+
+  <nav data-testid="sidebar-groups" data-group-by={groupBy}>
+    {#each groups as g (g.id)}
+      {@const p = g.project}
       <div class="project">
-        <div class="project-row" data-testid="sidebar-project" data-project-id={p.id} data-path={p.path} oncontextmenu={(e) => projectMenu(e, p.id, p.name)} role="presentation">
-          <button
-            data-testid="sidebar-project-toggle"
-            class="plain project-toggle focus-inset"
-            aria-expanded={!app.collapsed[p.id]}
-            onclick={() => (app.collapsed[p.id] = !app.collapsed[p.id])}
-            title={p.path}
-          >
-            <Chevron open={!app.collapsed[p.id]} />
-            <span class="name truncate">{p.name}</span>
-          </button>
-          <IconButton data-testid="sidebar-project-new-session" class="add reveal-on-hover" title="New session in {p.name}" size="sm" icon="plus"
-            onclick={() => (app.newSession = { projectId: p.id })} />
-        </div>
-        {#if !app.collapsed[p.id]}
-          {#each sessions as s (s.id)}
-            <NavItem data-testid="sidebar-session" data-session-id={s.id} data-status={s.status} data-unread={!!app.unread[s.id] && s.status === "idle"}
-              label={s.title} indent={24} active={s.id === currentId()} onclick={() => openSession(s.id)}
-              oncontextmenu={(e) => sessionMenu(e, s.id, s.title, false)}
-              title={`${s.title}\n${statusLabel(s.status)}${s.branch ? ` · ${s.branch}` : ""}`}>
-              {#snippet lead()}
-                <!-- The agent's mark carries the status: one glyph, not a dot and a glyph. -->
-                <span class="agent {app.unread[s.id] && s.status === 'idle' ? 'unread' : s.attention?.kind === 'failed' ? 'error' : s.status}"><AgentIcon id={s.agent_id} size={13} /></span>
-              {/snippet}
-              {#snippet trail()}
-                {#if s.status === "awaiting_permission"}<span class="needs" data-testid="sidebar-session-needs" title="Needs you"><Icon name="alert" size={12} /></span>{/if}
-                <span class="key" class:shown={modifier} data-testid="sidebar-session-key">{hotkey(s.id)}</span>
-              {/snippet}
-            </NavItem>
-          {:else}
-            <NavItem data-testid="sidebar-no-sessions" label="No sessions yet" indent={24} dense muted onclick={() => (app.newSession = { projectId: p.id })} />
-          {/each}
-          {#if archived.length}
-            <NavItem data-testid="sidebar-archived" label="Archived" indent={24} dense muted expanded={!!showArchived[p.id]} onclick={() => (showArchived[p.id] = !showArchived[p.id])}>
-              {#snippet lead()}<Chevron open={!!showArchived[p.id]} />{/snippet}
-              {#snippet trail()}<span class="t-count" data-testid="sidebar-archived-count">{archived.length}</span>{/snippet}
-            </NavItem>
-            {#if showArchived[p.id]}
-              {#each archived as s (s.id)}
-                <NavItem data-testid="sidebar-session" data-session-id={s.id} data-status={s.status} data-archived label={s.title} indent={24} muted active={s.id === currentId()} onclick={() => openSession(s.id)}
-                  oncontextmenu={(e) => sessionMenu(e, s.id, s.title, true)}>
-                  {#snippet lead()}<AgentIcon id={s.agent_id} size={12} />{/snippet}
-                </NavItem>
-              {/each}
-            {/if}
+        {#if p}
+          <div class="project-row" data-testid="sidebar-project" data-project-id={p.id} data-path={p.path} oncontextmenu={(e) => projectMenu(e, p.id, p.name)} role="presentation">
+            <button
+              data-testid="sidebar-project-toggle"
+              class="plain project-toggle focus-inset"
+              aria-expanded={!app.collapsed[g.id]}
+              onclick={() => (app.collapsed[g.id] = !app.collapsed[g.id])}
+              title={g.title}
+            >
+              <Chevron open={!app.collapsed[g.id]} />
+              <span class="name truncate">{g.label}</span>
+            </button>
+            <IconButton data-testid="sidebar-project-new-session" class="add reveal-on-hover" title="New session in {p.name}" size="sm" icon="plus"
+              onclick={() => (app.newSession = { projectId: p.id })} />
+          </div>
+        {:else if g.sessions.length}
+          <div class="project-row" data-testid="sidebar-group" data-group-id={g.id}>
+            <button
+              data-testid="sidebar-group-toggle"
+              class="plain project-toggle focus-inset"
+              aria-expanded={!app.collapsed[g.id]}
+              onclick={() => (app.collapsed[g.id] = !app.collapsed[g.id])}
+              title={g.title}
+            >
+              <Chevron open={!app.collapsed[g.id]} />
+              <span class="name truncate" data-testid="sidebar-group-label">{g.label}</span>
+              <span class="t-count" data-testid="sidebar-group-count">{g.sessions.length}</span>
+            </button>
+          </div>
+        {/if}
+        {#if p ? !app.collapsed[g.id] : true}
+          {#if !app.collapsed[g.id]}
+            {#each g.sessions as s (s.id)}
+              {@render sessionRow(s, 24)}
+            {:else}
+              {#if p}<NavItem data-testid="sidebar-no-sessions" label="No sessions yet" indent={24} dense muted onclick={() => (app.newSession = { projectId: p.id })} />{/if}
+            {/each}
           {/if}
+          <!-- A project's archive nests under it; by day or week one archive closes the list. -->
+          {@render archivedRows(g.id, g.archived, p ? 24 : 8)}
         {/if}
       </div>
     {:else}
-      <div class="empty-projects"><AddButton data-testid="sidebar-add-project-empty" label="Add a project folder" disabled={serverUnavailable()} onclick={addFolder} /></div>
+      {#if app.projects.length}
+        <NavItem data-testid="sidebar-no-sessions" label="No sessions yet" indent={8} dense muted onclick={() => (app.newSession = {})} />
+      {:else}
+        <div class="empty-projects"><AddButton data-testid="sidebar-add-project-empty" label="Add a project folder" disabled={serverUnavailable()} onclick={addFolder} /></div>
+      {/if}
     {/each}
   </nav>
 
@@ -189,10 +234,8 @@
     height: var(--h-header); padding: 0 8px 0 14px; flex: none; font: var(--fw-semibold) var(--fs-md) var(--font-mono); letter-spacing: var(--tracking-brand);
   }
   .global-nav { padding: 4px 6px 8px; }
-  .section {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 6px 10px 0 14px;
-  }
+  .section { display: flex; align-items: center; gap: 2px; min-height: var(--control-h-sm); padding: 6px 10px 0 14px; }
+  .section .spacer { flex: 1; }
   /* 4px on top: room for a focus ring on the first row's reveal button. */
   nav { flex: 1; overflow: auto; padding: 4px 6px 8px; }
   .project { margin-bottom: 4px; }
@@ -216,6 +259,10 @@
      modifier is held, so the title keeps the room. */
   .key { display: none; color: var(--muted); font: var(--fw-medium) var(--fs-xs) var(--font-keys); min-width: 20px; text-align: right; }
   .key.shown { display: inline; }
+  /* The project a session belongs to, when the list is grouped by time. It
+     gives way to the session's shortcut number while a modifier is held. */
+  .in { flex: 0 1 auto; max-width: 45%; color: var(--faint); font-size: var(--fs-xs); }
+  .in.hidden { display: none; }
   .empty-projects { margin: 8px 2px; }
   .footer { border-top: 1px solid var(--border); padding: 6px; display: flex; flex-direction: column; gap: 1px; }
 </style>

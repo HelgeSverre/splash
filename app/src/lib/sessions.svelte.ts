@@ -13,6 +13,7 @@ import { dropTranscript, newTranscript, openTranscript } from "./transcripts.sve
 import { dropTabs, ensureTabs, openTab } from "./tabs.svelte";
 import { dropWorkspace, ensureWorkspace } from "./workspace.svelte";
 import { dropTerminal } from "../components/TerminalPane.svelte";
+import { groupByFrom, groupSessions, type GroupBy } from "./sidebar-groups";
 
 export const app = $state({
   projects: [] as Project[],
@@ -43,9 +44,19 @@ export function sessionsFor(projectId: string, archived = false) {
   return app.sessions.filter((s) => s.project_id === projectId && s.archived === archived);
 }
 
+// "Today" moves on at midnight while the app stays open.
+const clock = $state({ now: Date.now() });
+setInterval(() => (clock.now = Date.now()), 60_000);
+
+/** How the sidebar groups sessions: by project, or by the day or week of their last activity. */
+export const sidebarGroupBy = (): GroupBy => groupByFrom(prefs.sidebar_group);
+export const setSidebarGroupBy = (by: GroupBy) => setPref("sidebar_group", by);
+/** The sidebar's groups, in display order. `app.collapsed` is keyed by their ids. */
+export const sidebarGroups = () => groupSessions(sidebarGroupBy(), app.sessions, app.projects, clock.now);
+
 /** Sessions in sidebar order, for ⌘1–9. */
 export function orderedSessions() {
-  return app.projects.flatMap((p) => (app.collapsed[p.id] ? [] : sessionsFor(p.id)));
+  return sidebarGroups().flatMap((g) => (app.collapsed[g.id] ? [] : g.sessions));
 }
 
 // ── loading ──────────────────────────────────────────────────────────────────

@@ -49,6 +49,10 @@ and platform limits, and the [earlier artifact smoke-test report](docs/artifact-
     <td width="50%" valign="top"><strong>Small window: panel floats over the chat</strong><br><a href="screenshots/compact-small-window-panel.jpg"><img src="screenshots/compact-small-window-panel.jpg" alt="900 by 560 window with the Review panel floating over the right of the conversation below the header" width="100%"></a></td>
   </tr>
   <tr>
+    <td width="50%" valign="top"><strong>Sidebar grouped by day</strong><br><a href="screenshots/sidebar-group-day.jpg"><img src="screenshots/sidebar-group-day.jpg" alt="Sidebar organized by day: fixture sessions from two projects under Today, Yesterday and earlier dates, each row naming its project" width="100%"></a></td>
+    <td width="50%" valign="top"><strong>Organize the sidebar by project, day or week</strong><br><a href="screenshots/sidebar-organize-menu.jpg"><img src="screenshots/sidebar-organize-menu.jpg" alt="The Organize sidebar menu open over fixture sessions grouped under This week, Last week and an earlier week, with By week ticked" width="100%"></a></td>
+  </tr>
+  <tr>
     <td width="50%" valign="top"><strong>First run with no agents</strong><br><a href="screenshots/quality-desktop-first-run.jpg"><img src="screenshots/quality-desktop-first-run.jpg" alt="Fresh Splash welcome screen with no projects or ready agents" width="100%"></a></td>
     <td width="50%" valign="top"><strong>Agent setup before a first session</strong><br><a href="screenshots/quality-desktop-agent-setup.jpg"><img src="screenshots/quality-desktop-agent-setup.jpg" alt="New session dialog explaining that an agent needs configuration before it can start" width="100%"></a></td>
   </tr>
@@ -495,6 +499,7 @@ future work; they are not needed for the server-over-SSH setup above.
 - **GitHub.** A triage view across personal and organization repositories, with repository/owner filters, issues, PRs, branches, recent activity and discussions. Git remotes connect items to local projects and sessions; additional projects can be linked manually. Create issues in any accessible repository with a Markdown editor and preview.
 - **Actions.** Cross-repository workflow runs, filters, workflow catalog, attempt details, job steps and searchable log previews.
 - **Workbench.** A side panel with the session's git changes, a file tree and session details; diff and file tabs; a terminal in the session folder (⌘J).
+- **Sidebar grouping.** **Organize sidebar**, a button that appears when you point at the heading above the session list, groups sessions by project, or by the day or week of their last activity (weeks start on Monday). Under Day and Week each row names its project and archived sessions gather in one group; the choice is kept, and Go to session 1–9 follows the list as shown.
 - **Session library.** Search titles, folders, and saved transcript text across agents, including archived conversations. Filter by project, agent, or status. Search results open the matching message; session URLs survive reloads.
 - **Existing agent history.** Browse all installed agents and folders together, with independent loading, errors, pagination, and cached lists. Search and sort loaded results, preview their transcripts and workspace folders, then add or update a local copy.
 - **Needs attention.** Permissions, connection failures, and completed turns stay in a persistent queue. Open the conversation, reconnect or recheck the agent, and mark finished work reviewed.

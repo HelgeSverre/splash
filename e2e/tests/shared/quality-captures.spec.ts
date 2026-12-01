@@ -1,4 +1,5 @@
 import { renameSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "../../fixtures.ts";
 import { capture } from "../../support/capture.ts";
 import { Connection } from "../../support/server.ts";
@@ -104,4 +105,65 @@ test("an offline server preserves the conversation draft", async ({ splash }) =>
   await connection.expectStatus("offline");
   await expect(app.composer).toHaveValue("Please keep this draft while the connection recovers.");
   await capture(page, "quality-web-offline-draft");
+});
+
+test("sidebar grouped by day and by week", async ({ splash }) => {
+  const { app, page, world, db, harness } = splash;
+  test.skip(harness !== "desktop", "The sidebar is the same on the web; one capture documents it");
+  const DAY = 86_400;
+  // Titles and how long ago each fixture session was last active.
+  const demo: [title: string, project: "repo" | "notes", daysAgo: number][] = [
+    ["Explain the rounding in subtract", "repo", 0],
+    ["Draft the release checklist", "notes", 0],
+    ["Add a divide function with tests", "repo", 1],
+    ["Summarise open todos", "notes", 3],
+    ["Review the calculator README", "repo", 8],
+    ["Plan the docs restructure", "notes", 16],
+  ];
+  const notes = world.folder("notes", { "todo.md": "- write tests\n" });
+  const ids: string[] = [];
+  for (const [title, project] of demo) {
+    if (project === "repo" || ids.length > 1) {
+      await app.newSessionButton.click();
+      await expect(app.newSessionDialog).toBeVisible();
+      const row = db.projects().find((p) => p.name === project)!;
+      await app.dialogChoice("project", row.id).click();
+    } else {
+      await splash.addProject(notes);
+    }
+    await app.dialogChoice("agent", "claude").click();
+    await app.dialogChoice("where", "in_place").click();
+    const before = ids.at(-1);
+    await app.dialogStart.click();
+    await expect(app.newSessionDialog).toBeHidden();
+    await expect.poll(() => app.sessionId().catch(() => before)).not.toBe(before);
+    await app.expectStatus("idle");
+    await app.prompt(title);
+    ids.push(await app.sessionId());
+  }
+  // Spread the fixture sessions over three weeks. Only this test's isolated
+  // database is written, while nothing else is using it.
+  const sqlite = process.getBuiltinModule("node:sqlite") as typeof import("node:sqlite");
+  const file = new sqlite.DatabaseSync(join(db.dataDir, "splash.db"));
+  try {
+    const now = Date.now() / 1000;
+    demo.forEach(([, , daysAgo], i) => file.prepare("UPDATE sessions SET updated_at = ? WHERE id = ?").run(now - daysAgo * DAY - i * 60, ids[i]));
+  } finally {
+    file.close();
+  }
+  await splash.restart();
+  await expect(app.sessionRows).toHaveCount(demo.length);
+  await app.sessionRow(demo[0][0]).click();
+
+  await app.groupBy("day");
+  await expect(app.groupRows).toHaveCount(5);
+  await capture(page, "sidebar-group-day");
+  await app.groupBy("week");
+  await expect(app.sidebarGroups).toHaveAttribute("data-group-by", "week");
+  await app.organizeButton.click();
+  await expect(app.ui.menuItem("By week")).toBeVisible();
+  await capture(page, "sidebar-organize-menu");
+  await page.keyboard.press("Escape");
+  await app.groupBy("project");
+  await expect(app.projectRows).toHaveCount(2);
 });
